@@ -1,5 +1,15 @@
 # FreePDF changelog
 
+## Unreleased
+
+- `PdfCatalog.GetNames()` gives the catalog's `/Names` dictionary, or null when there is none. It read `/Metadata`:
+  it gave the XMP metadata stream as a name dictionary, or null for a document that has `/Names` and no metadata.
+- `PdfCatalog.GetOrCreateNames()` gives or creates the catalog's `/Names` dictionary. It read `/Metadata`: it
+  replaced metadata that had been read before with an empty name dictionary.
+- A document whose `/Names` holds its `/Dests` tree directly saves after the name dictionary is read. When `/Dests`
+  had been read through the untyped elements first, reading `PdfCatalog.Names`, `HasNames` or `GetNames()` left a
+  dead dictionary in `/Names`, and the save threw an `InvalidOperationException`.
+
 ## 7.21.0
 
 - A file encrypted with crypt filters (encryption V4 or V5) whose stream gives its `/Filter` or `/DecodeParms` as a
