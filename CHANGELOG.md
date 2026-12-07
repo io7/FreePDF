@@ -8,7 +8,9 @@
   without `/ID` that keeps its encryption keeps none, as in an Append save; a new first identifier made every
   password fail. The identifiers are written in the trailer with the bytes that the key is made from. An `/ID` that
   was an object of its own was written as that object, encrypted when the save encrypted the file, so a reader could
-  not make the key; and a first identifier read as Unicode text could be written with other bytes.
+  not make the key; and a first identifier whose bytes began with a Unicode byte order mark (`FE FF`, `FF FE` or
+  `EF BB BF`) in a cross-reference stream or an indirect `/ID` object was reread as Unicode text and written with
+  other bytes.
 - A save in the verbose layout (`PdfWriterLayout.Verbose`) writes a document whose `/Title`, or a bookmark's
   `/Title`, is not text (a number, an array, a reference to a missing object). The layout writes these titles in
   comments, and the save threw an `InvalidOperationException`.

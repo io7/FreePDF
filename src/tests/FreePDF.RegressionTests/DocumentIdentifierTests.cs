@@ -129,14 +129,73 @@ public class DocumentIdentifierTests
         Assert.Equal("Saved again", reopened.Info.Title);
     }
 
+    // The same file with a cross-reference stream in place of the table and trailer, and the given /ID array.
+    static byte[] WithCrossReferenceStreamAndIdentifiers(byte[] file, string first, string second)
+    {
+        var text = TestPdf.Latin1.GetString(file);
+        var tableAt = text.LastIndexOf("\nxref", StringComparison.Ordinal) + 1;
+        var trailer = Regex.Match(text.Substring(tableAt), @"trailer\s*<<(.*)>>\s*(?:%[^\n]*\n\s*)*startxref", RegexOptions.Singleline);
+        Assert.True(trailer.Success, "Expected a classic trailer.");
+        var size = int.Parse(Regex.Match(trailer.Groups[1].Value, @"/Size\s+(\d+)").Groups[1].Value);
+        var body = text.Substring(0, tableAt);
+        var offsets = new long[size + 1];
+        foreach (Match obj in Regex.Matches(body, @"(?m)^(\d+) 0 obj"))
+            offsets[int.Parse(obj.Groups[1].Value)] = obj.Index;
+        offsets[size] = body.Length;
+        var data = new MemoryStream();
+        for (int number = 0; number <= size; number++)
+        {
+            var offset = offsets[number];
+            if (offset == 0)
+                data.Write(new byte[] { 0, 0, 0, 0, 0, 0xFF, 0xFF }, 0, 7);
+            else
+                data.Write(new[] { (byte)1, (byte)(offset >> 24), (byte)(offset >> 16), (byte)(offset >> 8), (byte)offset, (byte)0, (byte)0 }, 0, 7);
+        }
+        var entries = Regex.Replace(trailer.Groups[1].Value, @"/Size\s+\d+", "");
+        entries = Identifiers.Replace(entries, $"/ID[<{first}><{second}>]", 1);
+        var stream = $"{size} 0 obj\n<< /Type /XRef /Size {size + 1} /W [1 4 2] /Index [0 {size + 1}] {entries} /Length {data.Length} >>\nstream\n";
+        var end = $"\nendstream\nendobj\nstartxref\n{body.Length}\n%%EOF\n";
+        return TestPdf.Latin1.GetBytes(body + stream).Concat(data.ToArray()).Concat(TestPdf.Latin1.GetBytes(end)).ToArray();
+    }
+
+    static byte[] OnePageWithFirstIdentifier(Encryption encryption, string firstHex)
+    {
+        using var document = new PdfDocument();
+        document.Options.Layout = PdfWriterLayout.Compact;
+        var page = document.AddPage();
+        using (var graphics = XGraphics.FromPdfPage(page))
+            graphics.DrawRectangle(XBrushes.Red, 10, 10, 50, 50);
+        switch (encryption)
+        {
+            case Encryption.Rc4: document.SecurityHandler.SetEncryptionToV2With128Bits(); break;
+            case Encryption.Aes128: document.SecurityHandler.SetEncryptionToV4UsingAES(); break;
+            case Encryption.Aes256: document.SecurityHandler.SetEncryptionToV5(); break;
+        }
+        if (encryption != Encryption.None)
+        {
+            document.SecuritySettings.UserPassword = "user";
+            document.SecuritySettings.OwnerPassword = "owner";
+        }
+        var raw = new byte[firstHex.Length / 2];
+        for (int i = 0; i < raw.Length; i++)
+            raw[i] = Convert.ToByte(firstHex.Substring(i * 2, 2), 16);
+        document.Internals.FirstDocumentID = PdfSharp.Pdf.Internal.PdfEncoders.RawEncoding.GetString(raw, 0, raw.Length);
+        using var stream = new MemoryStream();
+        document.Save(stream);
+        return stream.ToArray();
+    }
+
     // A file without encryption whose /ID is an indirect array, saved with new encryption. The array was kept and
-    // written as an encrypted object, which a reader needs before it can decrypt anything; an identifier of only a byte
-    // order mark was read as an empty Unicode string and written without its bytes, while the key was made from them.
+    // written as an encrypted object, which a reader needs before it can decrypt anything; an identifier starting with
+    // a byte order mark (FE FF, FF FE, EF BB BF) was reread as Unicode text and written with other bytes.
     [Theory]
     [InlineData(Encryption.Rc4, "00112233445566778899AABBCCDDEEFF")]
     [InlineData(Encryption.Aes128, "00112233445566778899AABBCCDDEEFF")]
     [InlineData(Encryption.Rc4, "FEFF")]
     [InlineData(Encryption.Aes128, "FEFF")]
+    [InlineData(Encryption.Rc4, "FEFF41")]
+    [InlineData(Encryption.Aes128, "FFFE0102030405060708090A0B0C0D0E")]
+    [InlineData(Encryption.Aes128, "EFBBBF808182838485868788898A8B8C")]
     public void A_file_whose_identifiers_are_an_object_of_their_own_is_encrypted_and_opens(Encryption encryption, string first)
     {
         var file = TestPdf.Create(new[] {
@@ -163,6 +222,30 @@ public class DocumentIdentifierTests
         using var reopened = PdfReader.Open(new MemoryStream(saved.ToArray()), "user", PdfDocumentOpenMode.Import);
         Assert.Equal("kept", reopened.Info.Subject);
         Assert.Equal(first, TrailerIdentifiers(saved.ToArray()).First);
+    }
+
+    // A cross-reference stream is in the object table, so RereadUnicodeStrings visited its /ID and decoded identifiers
+    // starting with a byte order mark (FF FE, EF BB BF, odd-length FE FF) as Unicode text. Saving with the kept
+    // encryption wrote those altered bytes next to the key made from the original identifier.
+    [Theory]
+    [InlineData(Encryption.Rc4, "FFFE0102030405060708090A0B0C0D0E")]
+    [InlineData(Encryption.Aes128, "FFFE0102030405060708090A0B0C0D0E")]
+    [InlineData(Encryption.Aes128, "EFBBBF808182838485868788898A8B8C")]
+    [InlineData(Encryption.Aes128, "FEFF41")]
+    public void A_cross_reference_stream_file_whose_first_identifier_looks_like_a_bom_is_saved_with_its_encryption_and_opens(
+        Encryption encryption, string first)
+    {
+        var file = WithCrossReferenceStreamAndIdentifiers(OnePageWithFirstIdentifier(encryption, first), first, "");
+        using (var reading = PdfReader.Open(new MemoryStream(file), "user", PdfDocumentOpenMode.Import))
+            Assert.Contains(" re", Content(reading));
+
+        var saved = SaveWithItsEncryption(file);
+
+        Assert.Throws<PdfReaderException>(() => PdfReader.Open(new MemoryStream(saved), PdfDocumentOpenMode.Import));
+        using var reopened = PdfReader.Open(new MemoryStream(saved), "user", PdfDocumentOpenMode.Import);
+        Assert.Contains(" re", Content(reopened));
+        Assert.Equal("Saved again", reopened.Info.Title);
+        Assert.Equal(first, TrailerIdentifiers(saved).First);
     }
 
     [Fact]
