@@ -32,6 +32,43 @@ public class VerboseLayoutTests
         Assert.DoesNotContain("secret stream payload", text);
     }
 
+    // A file whose bookmark has a /Title that is not text.
+    static byte[] BookmarkWithANumberAsTitle() => TestPdf.Create(new[] {
+        "<< /Type /Catalog /Pages 2 0 R /Outlines 4 0 R >>",
+        "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 240 200] >>",
+        "<< /Type /Outlines /First 5 0 R /Last 5 0 R /Count 1 >>",
+        "<< /Title 42 /Parent 4 0 R /Dest [3 0 R /Fit] >>",
+    });
+
+    // Writing such a bookmark for reading must not throw: the dump is for looking at damaged objects.
+    [Fact]
+    public void Writing_a_bookmark_whose_title_is_not_text_for_reading_does_not_throw()
+    {
+        using var document = PdfReader.Open(new MemoryStream(BookmarkWithANumberAsTitle()), PdfDocumentOpenMode.Modify);
+        var bookmark = document.Outlines[0];
+
+        using var output = new MemoryStream();
+        document.Internals.WriteObject(output, bookmark);
+
+        Assert.Contains("/Title 42", Encoding.UTF8.GetString(output.ToArray()));
+    }
+
+    // The verbose layout writes each bookmark's title in a comment. A /Title that is not text made the save throw.
+    [Fact]
+    public void A_bookmark_whose_title_is_not_text_does_not_stop_a_save_in_the_verbose_layout()
+    {
+        using var document = PdfReader.Open(new MemoryStream(BookmarkWithANumberAsTitle()), PdfDocumentOpenMode.Modify);
+        document.Options.Layout = PdfWriterLayout.Verbose;
+        Assert.Single(document.Outlines);
+
+        using var saved = new MemoryStream();
+        document.Save(saved);
+
+        using var reopened = PdfReader.Open(new MemoryStream(saved.ToArray()), PdfDocumentOpenMode.Import);
+        Assert.Single(reopened.Outlines);
+    }
+
     [Fact]
     public void Verbose_layout_does_not_write_the_passwords_of_an_encrypted_document()
     {

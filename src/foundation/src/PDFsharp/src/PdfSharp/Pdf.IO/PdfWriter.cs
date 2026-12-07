@@ -497,9 +497,16 @@ namespace PdfSharp.Pdf.IO
             {
                 WriteRaw(">>stream\n");
 
-                // Earlier versions of PDFsharp skipped the '\n' before 'endstream' if the last byte of
-                // the stream is a linefeed. This was wrong and is now fixed.
-                Write(bytes);
+                // FreePDF: the content is left out in every layout when asked for (PdfDocumentInternals.WriteObject).
+                // The compact layout wrote it.
+                if (omitStream)
+                    WriteRaw("  «…stream content omitted…»\n");  // Useful for debugging only. PDF file is always invalid.
+                else
+                {
+                    // Earlier versions of PDFsharp skipped the '\n' before 'endstream' if the last byte of
+                    // the stream is a linefeed. This was wrong and is now fixed.
+                    Write(bytes);
+                }
 
                 WriteRaw("\nendstream\n");
             }
