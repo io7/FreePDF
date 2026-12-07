@@ -298,7 +298,8 @@ thrown and the document is left as it was. `PdfDocument.MaxDecodedStreamBytes`
 sets the limit for a new document, and `XPdfForm.FromFile` and `FromStream`
 take reader options for the file they open. Text extraction, the accessibility
 scan and XMP metadata keep their own limits. Since 7.23.0 the reader, the
-stream methods, text extraction and the signature check throw
+stream methods, text extraction, the signature check and an Append-mode save
+whose check of the changes to a signed file walks too far throw
 `PdfLimitExceededException` when they refuse a file for one of these limits: a
 `PdfReaderException` whose `Option` names the option that raises the limit,
 where there is one (for example `PdfSignatureVerificationOptions.MaxSignatures`).
