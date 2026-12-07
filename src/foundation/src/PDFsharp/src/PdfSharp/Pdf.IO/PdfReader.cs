@@ -554,14 +554,22 @@ namespace PdfSharp.Pdf.IO
 #endif
                 if (openMode == PdfDocumentOpenMode.Modify)
                 {
-                    // Create new or change existing document IDs.
-                    if (_document.Internals.SecondDocumentID == "")
-                        _document.Trailer.CreateNewDocumentIDs();
-                    else
+                    // FreePDF: the first identifier stays and the second one is new (ISO 32000-1, 14.4). RC4 and AES-128
+                    // keys are made from the first identifier, so a save that keeps the file's encryption needs it as
+                    // the file had it. An empty second identifier made both new, and the saved file no longer opened
+                    // with its password.
+                    var identifiers = _document.Trailer.Elements.GetArray(PdfTrailer.Keys.ID);
+                    if (identifiers is { Elements.Count: >= 2 } && identifiers.Elements[0] is PdfString)
                     {
                         byte[] agTemp = Guid.NewGuid().ToByteArray();
                         _document.Internals.SecondDocumentID =
                             PdfEncoders.RawEncoding.GetString(agTemp, 0, agTemp.Length);
+                    }
+                    // Without a first identifier the key was made from an empty one, which a file without /ID gives
+                    // too. A file that keeps its encryption keeps its /ID as it is, like an update does.
+                    else if (effectiveSecurityHandler == null || !_options.DoNotResetEncryption)
+                    {
+                        _document.Trailer.CreateNewDocumentIDs();
                     }
 
                     // Change modification date.

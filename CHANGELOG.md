@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- A file opened in Modify mode keeps its first identifier (`/ID`) and gets a new second one, also when its second
+  identifier is empty. Both identifiers were replaced. RC4 and AES-128 keys are made from the first identifier, so a
+  file saved with `PdfReaderOptions.DoNotResetEncryption` no longer opened with its password. An encrypted file
+  without `/ID` that keeps its encryption keeps none, as in an Append save; a new first identifier made every
+  password fail.
 - A save in the verbose layout (`PdfWriterLayout.Verbose`) writes a document whose `/Title`, or a bookmark's
   `/Title`, is not text (a number, an array, a reference to a missing object). The layout writes these titles in
   comments, and the save threw an `InvalidOperationException`.
