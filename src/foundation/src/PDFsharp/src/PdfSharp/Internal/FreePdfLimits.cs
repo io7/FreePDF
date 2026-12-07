@@ -48,11 +48,11 @@ namespace PdfSharp.Internal
         {
             /// <summary>
             /// The deepest level of a form's field tree that is read: a file whose fields nest deeper cannot be opened
-            /// (<see cref="Pdf.IO.PdfLimitExceededException"/>). It is also the most fields a walk up through /Parent
-            /// visits, which bounds a /Parent chain that loops. Typing fields, preparing them for saving and walking
-            /// their descendants recurse once per level, and a hostile file nested thousands of levels deep would
-            /// overflow the stack, which no exception handler stops. Dropping the deeper fields instead would hide them
-            /// from signature checks. Real forms nest a few levels.
+            /// (<see cref="Pdf.IO.PdfLimitExceededException"/>). It is also the most ancestors a walk up through /Parent
+            /// visits after the field it starts from, which bounds a /Parent chain that loops. Typing fields, preparing
+            /// them for saving and walking their descendants recurse once per level, and a hostile file nested thousands
+            /// of levels deep would overflow the stack, which no exception handler stops. Dropping the deeper fields
+            /// instead would hide them from signature checks. Real forms nest a few levels.
             /// </summary>
             internal const int MaxFieldDepth = 100;
 
@@ -216,8 +216,9 @@ namespace PdfSharp.Internal
             internal const int OpeningsPerVerification = 4;
 
             /// <summary>
-            /// The addresses of one kind (OCSP, CRL) asked for each certificate when validation data is fetched; a
-            /// certificate may list any number.
+            /// When validation data is fetched: the OCSP addresses asked for each certificate, the CRL distribution
+            /// points followed for each certificate, and the addresses asked for each point. A certificate may list any
+            /// number.
             /// </summary>
             internal const int MaxUrlsPerCertificate = 4;
 
@@ -268,8 +269,9 @@ namespace PdfSharp.Internal
 
             /// <summary>
             /// The entries of glyph names and CID tables kept from font programs, per scan. They can be much larger
-            /// than the bytes that describe them (one charset range can cover 65,535 CIDs); a program whose tables do
-            /// not fit leaves its fonts unassessed.
+            /// than the bytes that describe them (one charset range can cover 65,535 CIDs). A Type 1 or CFF program
+            /// whose tables do not fit leaves its fonts unassessed; a TrueType program is then judged by its 'cmap',
+            /// and a glyph that its 'post' names might select is not reported as missing.
             /// </summary>
             internal const int MaxGlyphTableEntries = 1 << 20;
 
