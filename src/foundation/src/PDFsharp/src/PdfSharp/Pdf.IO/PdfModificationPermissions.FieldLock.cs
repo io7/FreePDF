@@ -24,8 +24,9 @@ namespace PdfSharp.Pdf.IO
                 if (Resolve(parameters.Elements["/Fields"]) is PdfArray fields)
                 {
                     // An indirect string object is taken once however often the list names it, and a name longer than
-                    // a field's name can be (FreePdfLimits.Signatures.MaxQualifiedFieldName) locks nothing: hashed for
-                    // each listing, one long string listed many times cost its length times the listings (FreePDF).
+                    // a field's name can be (FreePdfLimits.Signatures.MaxQualifiedFieldName) is ignored, as it matches no
+                    // field: hashed for each listing, one long string listed many times cost its length times the
+                    // listings (FreePDF).
                     var listed = new HashSet<PdfObjectID>();
                     foreach (var item in fields.Elements)
                     {

@@ -187,7 +187,8 @@ namespace PdfSharp.Internal
             /// The longest fully qualified field name. Names are built along the field tree from names the file
             /// chooses, and field locks match them in full, so a field with a longer name throws
             /// <see cref="System.InvalidOperationException"/> instead of being cut: thousands of kids under one huge
-            /// name would otherwise cost gigabytes. A lock that lists a longer name locks nothing.
+            /// name would otherwise cost gigabytes. A longer name in a lock's /Fields list is ignored: it matches no
+            /// field, and the lock's /Action still applies to the others.
             /// </summary>
             internal const int MaxQualifiedFieldName = 4096;
 
@@ -278,8 +279,9 @@ namespace PdfSharp.Internal
             internal const int MaxType1Glyphs = 65536;
 
             /// <summary>
-            /// The longest glyph name read from an embedded Type 1 or CFF program. A Type 1 program with a longer one is
-            /// not used; in a CFF program that glyph has no name.
+            /// The longest glyph name read from an embedded Type 1 or CFF program. A CFF program, or a Type 1 program
+            /// whose CharStrings has a longer one, is not used; a longer one in a Type 1 program's /Encoding leaves only
+            /// the built-in encoding unread.
             /// </summary>
             internal const int MaxGlyphNameLength = 255;
 
