@@ -1,4 +1,4 @@
-// The verbose writer layout (PdfDocumentOptions.Layout = Verbose, the Debug-build default) writes a statistics
+// The verbose writer layout (PdfDocumentOptions.Layout = Verbose) writes a statistics
 // comment into the file. It wrote the user and owner passwords of an encrypted document in plain text, and it failed
 // for documents whose /EmbeddedFiles name tree was read from a file. Original fixtures; MIT, see LICENSE.
 using System.Text;

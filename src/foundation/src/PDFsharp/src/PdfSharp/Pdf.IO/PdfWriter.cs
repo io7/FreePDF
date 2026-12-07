@@ -638,7 +638,9 @@ namespace PdfSharp.Pdf.IO
                 // Set stream to document comment section.
                 _stream.Position = _commentPosition;
 
-                var title = _document.Info.Title;
+                // FreePDF: a /Title that is not text (a number, an array, a dangling reference) made the save throw.
+                if (!_document.Info.Elements.TryGetString(PdfDocumentInformation.Keys.Title, out var title))
+                    title = "";
                 title = (title.Length switch
                 {
                     > 46 => "'" + title[..43] + "...'",
