@@ -242,9 +242,12 @@ namespace PdfSharp.Pdf.Advanced
         public void WriteObject(Stream stream, PdfItem item)
         {
             // Never write an encrypted object
+            // FreePDF: the writer leaves the content of a stream out only in the verbose layout, which this readable
+            // dump therefore uses. It took the document's layout, compact by default, and wrote the whole stream.
             PdfWriter writer = new(stream, _document, null)
             {
-                Options = PdfWriterOptions.OmitStream
+                Options = PdfWriterOptions.OmitStream,
+                Layout = PdfWriterLayout.Verbose
             };
             item.WriteObject(writer);
         }

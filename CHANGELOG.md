@@ -5,6 +5,9 @@
 - A save in the verbose layout (`PdfWriterLayout.Verbose`) writes a document whose `/Title` is not text (a number,
   an array, a reference to a missing object). The layout writes the title in a comment at the start of the file, and
   the save threw an `InvalidOperationException`.
+- `PdfDocumentInternals.WriteObject` leaves out the content of a stream, as it asks the writer to. The writer does
+  so only in the verbose layout, and the method took the document's layout: in the default compact layout it wrote
+  the whole stream.
 - Debug builds of FreePDF write the compact layout by default, as Release builds do. Reading content with an
   unexpected number of operands, and the description of keys that can hold more than one type, no longer fail an
   assertion in Debug builds. The packages are Release builds and do not change.

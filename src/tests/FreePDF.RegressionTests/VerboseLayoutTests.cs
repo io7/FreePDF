@@ -13,6 +13,25 @@ namespace FreePDF.RegressionTests;
 
 public class VerboseLayoutTests
 {
+    // PdfDocumentInternals.WriteObject writes an object for a reader, with the content of a stream left out. The
+    // writer leaves it out only in the verbose layout, and the helper took the document's layout, compact by default:
+    // the whole stream was written.
+    [Fact]
+    public void Writing_an_object_leaves_out_the_content_of_its_stream()
+    {
+        using var document = new PdfDocument();
+        var dictionary = new PdfDictionary(document);
+        dictionary.CreateStream(Encoding.ASCII.GetBytes("secret stream payload"));
+        document.Internals.AddObject(dictionary);
+
+        using var output = new MemoryStream();
+        document.Internals.WriteObject(output, dictionary);
+
+        var text = Encoding.UTF8.GetString(output.ToArray());
+        Assert.Contains("stream content omitted", text);
+        Assert.DoesNotContain("secret stream payload", text);
+    }
+
     [Fact]
     public void Verbose_layout_does_not_write_the_passwords_of_an_encrypted_document()
     {
