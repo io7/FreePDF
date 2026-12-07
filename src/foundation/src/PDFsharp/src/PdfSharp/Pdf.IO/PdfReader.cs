@@ -558,12 +558,16 @@ namespace PdfSharp.Pdf.IO
                     // keys are made from the first identifier, so a save that keeps the file's encryption needs it as
                     // the file had it. An empty second identifier made both new, and the saved file no longer opened
                     // with its password.
+                    // The identifiers go into a new direct array with the bytes that the key is made from. An array of
+                    // their own was written as an object, encrypted when the save encrypts, which a reader needs before
+                    // it can decrypt; and an identifier read as Unicode text can be written with other bytes.
                     var identifiers = _document.Trailer.Elements.GetArray(PdfTrailer.Keys.ID);
                     if (identifiers is { Elements.Count: >= 2 } && identifiers.Elements[0] is PdfString)
                     {
                         byte[] agTemp = Guid.NewGuid().ToByteArray();
-                        _document.Internals.SecondDocumentID =
-                            PdfEncoders.RawEncoding.GetString(agTemp, 0, agTemp.Length);
+                        _document.Trailer.Elements[PdfTrailer.Keys.ID] = new PdfArray(_document,
+                            new PdfString(_document.Internals.FirstDocumentID, PdfStringFlags.HexLiteral),
+                            new PdfString(PdfEncoders.RawEncoding.GetString(agTemp, 0, agTemp.Length), PdfStringFlags.HexLiteral));
                     }
                     // Without a first identifier the key was made from an empty one, which a file without /ID gives
                     // too. A file that keeps its encryption keeps its /ID as it is, like an update does.

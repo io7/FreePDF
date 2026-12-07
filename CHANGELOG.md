@@ -6,7 +6,9 @@
   identifier is empty. Both identifiers were replaced. RC4 and AES-128 keys are made from the first identifier, so a
   file saved with `PdfReaderOptions.DoNotResetEncryption` no longer opened with its password. An encrypted file
   without `/ID` that keeps its encryption keeps none, as in an Append save; a new first identifier made every
-  password fail.
+  password fail. The identifiers are written in the trailer with the bytes that the key is made from. An `/ID` that
+  was an object of its own was written as that object, encrypted when the save encrypted the file, so a reader could
+  not make the key; and a first identifier read as Unicode text could be written with other bytes.
 - A save in the verbose layout (`PdfWriterLayout.Verbose`) writes a document whose `/Title`, or a bookmark's
   `/Title`, is not text (a number, an array, a reference to a missing object). The layout writes these titles in
   comments, and the save threw an `InvalidOperationException`.

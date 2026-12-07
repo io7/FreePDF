@@ -123,9 +123,46 @@ public class DocumentIdentifierTests
 
         var saved = SaveWithItsEncryption(file);
 
+        Assert.Throws<PdfReaderException>(() => PdfReader.Open(new MemoryStream(saved), PdfDocumentOpenMode.Import));
         using var reopened = PdfReader.Open(new MemoryStream(saved), "user", PdfDocumentOpenMode.Import);
         Assert.Contains(" re", Content(reopened));
         Assert.Equal("Saved again", reopened.Info.Title);
+    }
+
+    // A file without encryption whose /ID is an indirect array, saved with new encryption. The array was kept and
+    // written as an encrypted object, which a reader needs before it can decrypt anything; an identifier of only a byte
+    // order mark was read as an empty Unicode string and written without its bytes, while the key was made from them.
+    [Theory]
+    [InlineData(Encryption.Rc4, "00112233445566778899AABBCCDDEEFF")]
+    [InlineData(Encryption.Aes128, "00112233445566778899AABBCCDDEEFF")]
+    [InlineData(Encryption.Rc4, "FEFF")]
+    [InlineData(Encryption.Aes128, "FEFF")]
+    public void A_file_whose_identifiers_are_an_object_of_their_own_is_encrypted_and_opens(Encryption encryption, string first)
+    {
+        var file = TestPdf.Create(new[] {
+            "<< /Type /Catalog /Pages 2 0 R >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 240 200] >>",
+            "<< /Subject (kept) >>",
+            $"[<{first}> <>]",
+        }, _ => "/Info 4 0 R /ID 5 0 R");
+
+        using var saved = new MemoryStream();
+        using (var editing = PdfReader.Open(new MemoryStream(file), PdfDocumentOpenMode.Modify))
+        {
+            if (encryption == Encryption.Rc4)
+                editing.SecurityHandler.SetEncryptionToV2With128Bits();
+            else
+                editing.SecurityHandler.SetEncryptionToV4UsingAES();
+            editing.SecuritySettings.UserPassword = "user";
+            editing.SecuritySettings.OwnerPassword = "owner";
+            editing.Save(saved);
+        }
+
+        Assert.Throws<PdfReaderException>(() => PdfReader.Open(new MemoryStream(saved.ToArray()), PdfDocumentOpenMode.Import));
+        using var reopened = PdfReader.Open(new MemoryStream(saved.ToArray()), "user", PdfDocumentOpenMode.Import);
+        Assert.Equal("kept", reopened.Info.Subject);
+        Assert.Equal(first, TrailerIdentifiers(saved.ToArray()).First);
     }
 
     [Fact]
