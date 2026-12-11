@@ -9,7 +9,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../../src/foundation/src/MigraDoc/src/MigraDoc.Rendering/MigraDoc.Rendering.csproj" />
-    <PackageReference Include="System.Text.Json" Version="10.0.5" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <Compile Include="../../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../Assets/DejaVuSans.ttf" LogicalName="LabFont.ttf" />
     <EmbeddedResource Include="../../Assets/colors.png" LogicalName="LabImage.png" />
