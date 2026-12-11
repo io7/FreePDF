@@ -280,11 +280,11 @@ CI runs the installed CLI on nine synthetic files with veraPDF 1.30.3. The
 adapter tests record each validator's result, including the
 [repeated-form difference](https://github.com/io7/FreePDF/blob/main/docs/accessibility-verapdf.md#validation).
 
-Future releases can extend the versioned rules with additional encodings and glyph validation,
+Future releases can extend the versioned rules with additional encodings and OpenType glyph validation,
 complete annotation/form/table rules,
 then generation preflight and reviewed remediation. Automatic repair, AI-written
 alternative text, PDF/UA-2 and organizational review sign-off are not part of this
-first implementation.
+implementation.
 
 See the [accessibility roadmap](https://github.com/io7/FreePDF/blob/main/docs/accessibility-roadmap.md) for the proposed path
 to complete automated coverage and a documented human review process.

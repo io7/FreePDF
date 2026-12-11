@@ -6,10 +6,10 @@
 dotnet add package io7.FreePDF
 ```
 
-`io7.FreePDF` runs on Windows, Linux and macOS, on .NET 8, 9 and 10, and on .NET Framework 4.6.2 or later
-through its .NET Standard 2.0 build. On Windows, `io7.FreePDF.Gdi` and `io7.FreePDF.Wpf` draw through GDI+
-or WPF instead. The code in this guide is the same for all three packages, except where [Fonts](fonts.md)
-says otherwise.
+`io7.FreePDF` runs on Windows, Linux and macOS, on .NET 10 and 11 (compatibility builds for .NET 8 and 9 are
+still included), and on .NET Framework 4.6.2 or later through its .NET Standard 2.0 build. On Windows,
+`io7.FreePDF.Gdi` and `io7.FreePDF.Wpf` draw through GDI+ or WPF instead. The code in this guide is the same
+for all three packages, except where [Fonts](fonts.md) says otherwise.
 
 The namespaces are the ones PDFsharp uses. Every example needs these, and a page says when an example
 needs another one:

@@ -283,11 +283,12 @@ DigitalSignatureHandler.ForDocument(approved, signer,
 - A document with no changes is saved as it was. Otherwise the document
   information gets a new modification date (unless you set one) and FreePDF as
   its producer, except under a P=1 certification, where it stays as it was. An update never adds a `/PageMode` to the catalog (a full save
-  makes a document with bookmarks open with them shown). Reading
-  `page.Annotations`, `document.Outlines`, `document.ViewerPreferences` or a form
-  field's `Kids` creates them when the file has none, and saving writes that as a
-  change, which a signed or certified document may refuse; read a field's kids
-  with `GetKids()` instead.
+  makes a document with bookmarks open with them shown). Since 7.22, reading
+  properties that create missing entries on demand (`page.Annotations`,
+  `page.Resources`, `page.Contents`, `document.Outlines`,
+  `document.ViewerPreferences`, `document.AcroForm`, `catalog.Names`,
+  `catalog.Destinations`, `form.Fields` and a form field's `Kids`) leaves the
+  file unchanged on save while those entries stay untouched.
 - An encrypted document keeps its encryption: the update's objects are encrypted
   with the file's key (RC4 and AES-128/256 of the standard security handler), and
   the original's passwords keep working. Open it with the owner password, or with

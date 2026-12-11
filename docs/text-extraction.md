@@ -39,7 +39,8 @@ written as a space.
 ## Limits
 
 `PdfTextExtractionOptions` bounds one page: `MaxDecodedBytes` (64 MiB), `MaxFormDepth` (32) and `MaxResults`
-(1,000,000 runs or segments). Reaching one throws `PdfReaderException`. `MaxDecodedBytes` counts each stream's
+(1,000,000 runs or segments). Reaching one throws `PdfLimitExceededException` (a `PdfReaderException` whose
+`Option` names the option that raises the limit, where there is one). `MaxDecodedBytes` counts each stream's
 data and decoded bytes every time it is read, the extracted text at two bytes per character, and the tables
 built for fonts: 16 KiB per font, 8 KiB per CMap stream, 32 bytes per `/W` entry. So a page can use about
 4,000 fonts. A CMap with more than 100 code space ranges of three or four bytes is refused the same way; one-
