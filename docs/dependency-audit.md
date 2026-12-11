@@ -70,5 +70,5 @@ by SHA-256, and its archive signature was verified against publisher fingerprint
 `13DD102B4DD69354D12DE5A83184863278B17FE7` during this audit.
 
 The lab's private .NET runtime is upgraded to 10.0.14. The patched PKCS package
-remains pinned to 10.0.13, including the explicit override in the MIT reference;
+remains pinned to 10.0.16, including the explicit override in the MIT reference;
 runtime and NuGet package versions are separate inputs.

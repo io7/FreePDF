@@ -1,5 +1,10 @@
 # FreePDF changelog
 
+## Unreleased
+
+- Update `System.Security.Cryptography.Pkcs` (pulling `Microsoft.Bcl.Cryptography`) and `System.Text.Json` from
+  `10.0.13` / `10.0.5` to `10.0.16` for Microsoft Security Advisory GHSA-jhxf-6qff-p2jg (CVE-2026-128145).
+
 ## 7.23.0
 
 - `PdfLimitExceededException` is the exception for a file, or a part of it, that goes beyond one of FreePDF's limits:

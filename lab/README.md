@@ -33,7 +33,7 @@ version/hash, source revision, font hash, engine versions in `structure.json`,
 page counts, attachment bytes, field count, and metadata presence. Dependencies
 of the reference are pinned in `packages.lock.json`. Both engines override the
 inherited cryptography dependency with patched `System.Security.Cryptography.Pkcs`
-10.0.13. This is a version-pinned PDFsharp baseline with a documented dependency
+10.0.16. This is a version-pinned PDFsharp baseline with a documented dependency
 override, not an untouched upstream application environment.
 
 A pixel counts as changed when any channel differs by more than 8/255. RMSE and

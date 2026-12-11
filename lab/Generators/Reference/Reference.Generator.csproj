@@ -14,10 +14,10 @@
   <ItemGroup>
     <!-- Keep the same lock graph when the host already has Framework targeting packs. -->
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net462'" />
-    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
     <!-- Deliberately pinned to the final MIT preview. Updating the oracle is a reviewed change. -->
     <PackageReference Include="PDFsharp-MigraDoc" Version="[7.0.0-preview-1]" />
-    <PackageReference Include="System.Text.Json" Version="10.0.5" />
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
     <Compile Include="../../Shared/*.cs" Link="Shared/%(Filename)%(Extension)" />
     <EmbeddedResource Include="../../Assets/DejaVuSans.ttf" LogicalName="LabFont.ttf" />
     <EmbeddedResource Include="../../Assets/colors.png" LogicalName="LabImage.png" />
