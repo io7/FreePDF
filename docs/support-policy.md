@@ -363,7 +363,7 @@ not covered.
 
 Incremental updates of
 documents encrypted with a public-key or other non-standard security handler, PDF/UA for documents drawn without the
-layout engine, arbitrary PDF/A conversion, form fields created in PDF/UA documents, text and choice fields created in PDF/A documents, and complex script shaping are not promised in 7.10. Placeholder inherited types are not
+layout engine, arbitrary PDF/A conversion, form fields created in PDF/UA documents, text and choice fields created in PDF/A documents, and complex script shaping are not promised in FreePDF 7. Placeholder inherited types are not
 evidence that those features are complete.
 
 ## Accessibility checking
